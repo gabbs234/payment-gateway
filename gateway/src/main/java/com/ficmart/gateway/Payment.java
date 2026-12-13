@@ -1,9 +1,17 @@
 package com.ficmart.gateway;
 
-import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+@Data
+@Setter
+@Getter
 @Entity
 @Table(name = "payments")
 public class Payment {
@@ -61,9 +69,7 @@ public class Payment {
     @Column(name = "updated_at" , nullable = false)
     private Instant updatedAt;
 
-    protected  Payment(){}  //JPA USE
-
-public  Payment(String orderId, String customerId, long amountCents, String cardLast4){
+    public  Payment(String orderId, String customerId, long amountCents, String cardLast4){
     this.id = UUID.randomUUID();
     this.orderId = orderId;
     this.customerId = customerId;
@@ -73,6 +79,58 @@ public  Payment(String orderId, String customerId, long amountCents, String card
     this.status = PaymentStatus.PENDING;
     this.createdAt = Instant.now();
     this.updatedAt = this.createdAt;
+}
+
+public void transistionTo(PaymentStatus next){
+    if(!status.canTransitionTo(next)){
+        throw new IllegalStateException("Cannot move from " + status + " to " + next);
+    }
+    Instant now = Instant.now();
+    switch (next) {
+        case AUTHORIZED -> authorizedAt = now;
+        case CAPTURED -> capturedAt = now;
+        case VOIDED -> voidedAt = now;
+        case REFUNDED -> refundedAt = now;
+        default -> {}
+            
+    }
+    this.status = next;
+    this.updatedAt = now;
+}
+
+public UUID getId() { 
+    return id;}
+
+public String getCustomerId() {
+    return customerId;
+}
+
+public long getAmountCents() {
+    return amountCents;
+}
+
+public PaymentStatus getStatus() {
+    return status;
+}
+
+public Instant getUpdatedAt() {
+    return updatedAt;
+}
+
+public void setBankAuthorizationId(String bankAuthorizationId) {
+    this.bankAuthorizationId = bankAuthorizationId;
+}
+
+public void setBankCaptureId(String bankCaptureId) {
+    this.bankCaptureId = bankCaptureId;
+}
+
+public void setBankVoidId(String bankVoidId) {
+    this.bankVoidId = bankVoidId;
+}
+
+public void setBankRefundId(String bankRefundId) {
+    this.bankRefundId = bankRefundId;
 }
 
 }
