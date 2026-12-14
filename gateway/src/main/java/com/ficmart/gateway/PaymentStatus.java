@@ -10,11 +10,12 @@ public enum PaymentStatus {
         AUTHORIZED,
         CAPTURED,
         VOIDED,
+        FAILED,
         REFUNDED;
 
 public boolean canTransitionTo(PaymentStatus next){
         if(this == PENDING){
-          return next == AUTHORIZED;
+          return next == AUTHORIZED || next == FAILED;
 
         }
         if (this == AUTHORIZED){
