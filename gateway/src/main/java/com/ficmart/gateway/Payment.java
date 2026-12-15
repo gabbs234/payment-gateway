@@ -80,7 +80,7 @@ public class Payment {
     this.updatedAt = this.createdAt;
 }
 
-public void transistionTo(PaymentStatus next){
+public void transitionTo(PaymentStatus next){
     if(!status.canTransitionTo(next)){
         throw new IllegalStateException("Cannot move from " + status + " to " + next);
     }
