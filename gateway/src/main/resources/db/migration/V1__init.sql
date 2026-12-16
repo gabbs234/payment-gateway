@@ -30,7 +30,7 @@ CREATE TABLE idempotency_keys (
     payment_id      UUID REFERENCES payments(id),
     response_status INT,
     response_body   TEXT,
-    created_at      TIMESTAMPZ NO NULL DEFAULT now(),
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (idempotency_key, operation)
 );
 
