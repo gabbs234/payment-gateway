@@ -15,7 +15,7 @@ import java.util.List;
 
 
     @RestController
-    @RequestMapping
+    @RequestMapping("/payments")
 public class PaymentController {
         public record PaymentResponse(
             UUID paymentId,

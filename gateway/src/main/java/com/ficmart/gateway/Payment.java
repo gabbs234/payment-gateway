@@ -67,6 +67,10 @@ public class Payment {
 
     @Column(name = "updated_at" , nullable = false)
     private Instant updatedAt;
+    
+    protected Payment() {
+        // JPA only
+    }
 
     public  Payment(String orderId, String customerId, long amountCents, String cardLast4){
     this.id = UUID.randomUUID();
