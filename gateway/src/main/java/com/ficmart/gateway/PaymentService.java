@@ -2,6 +2,7 @@ package com.ficmart.gateway;
 
 import org.springframework.stereotype.Service;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class PaymentService {
@@ -61,7 +62,36 @@ public class PaymentService {
         }
 
     }
-}
-        // BankUnavailableException is not caught on purpose.
+    // BankUnavailableException is not caught on purpose.
         // The receipt stays PENDING, and a later check
         // asks the bank what really happened.
+
+    public Payment capture(UUID paymentId){
+        Payment payment = repo.findById(paymentId)
+        .orElseThrow(() -> new IllegalArgumentException(
+                    "Payment not found"));
+ if (!payment.getStatus()
+            .canTransitionTo(PaymentStatus.CAPTURED)) {
+        throw new IllegalStateException(
+                "Cannot capture a payment that is "
+                + payment.getStatus());
+        
+                }
+
+    Map<String, Object> body = Map.of(
+            "authorization_id",
+            payment.getBankAuthorizationId(),
+            "amount", payment.getAmountCents());
+
+    var reply = bank.capture(
+            "capture-" + payment.getId(), body);
+
+    payment.setBankCaptureId(reply.captureId());
+    payment.transitionTo(PaymentStatus.CAPTURED);
+    return repo.save(payment);    
+        }
+
+}
+
+
+        

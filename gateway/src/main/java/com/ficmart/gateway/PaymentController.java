@@ -64,5 +64,12 @@ public class PaymentController {
                 .map(PaymentResponse::from)
                 .toList();
     }
+
+        @PostMapping("/{paymentId}/capture")
+    public PaymentResponse capture(
+            @PathVariable UUID paymentId) {
+        Payment payment = service.capture(paymentId);
+        return PaymentResponse.from(payment);
+    }
 }
 

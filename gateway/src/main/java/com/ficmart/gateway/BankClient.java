@@ -74,4 +74,30 @@ public class BankClient {
             Thread.currentThread().interrupt();
         }
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CaptureResponse(
+        @JsonProperty("capture_id")
+        String captureId) {}
+
+    public CaptureResponse capture(
+            String idempotencyKey,
+            Map<String, Object> body){
+                try {
+        return client.post()
+                .uri("/api/v1/captures")
+                .header("Idempotency-Key", idempotencyKey)
+                .body(body)
+                .retrieve()
+                .body(CaptureResponse.class);
+    } catch (HttpClientErrorException e) {
+        throw new Exceptions.BankRejectedException(
+                e.getResponseBodyAsString());
+    } catch (HttpServerErrorException
+             | ResourceAccessException e) {
+        throw new Exceptions.BankUnavailableException(
+                "Bank unavailable");
+    }
+            }
+    
 }

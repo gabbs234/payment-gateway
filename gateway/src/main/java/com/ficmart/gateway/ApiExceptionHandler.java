@@ -28,5 +28,26 @@ public class ApiExceptionHandler {
                         "error", "BANK_UNAVAILABLE",
                         "detail", "Payment is being processed. "
                                 + "Check status by order id shortly."));
+
     }
+
+        @ExceptionHandler(IllegalArgumentException.class)
+public ResponseEntity<Map<String, String>> notFound(
+        IllegalArgumentException e) {
+    return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(Map.of(
+                    "error", "NOT_FOUND",
+                    "detail", e.getMessage()));
+}
+
+@ExceptionHandler(IllegalStateException.class)
+public ResponseEntity<Map<String, String>> badState(
+        IllegalStateException e) {
+    return ResponseEntity
+            .status(HttpStatus.CONFLICT)
+            .body(Map.of(
+                    "error", "INVALID_STATE",
+                    "detail", e.getMessage()));
+        }
 }
