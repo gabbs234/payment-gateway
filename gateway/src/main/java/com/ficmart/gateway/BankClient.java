@@ -101,4 +101,28 @@ public class BankClient {
         }
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record VoidResponse(
+        @JsonProperty("void_id")
+        String voidId) {}
+    
+    public VoidResponse voidAuth(
+        String idempotencyKey,
+        Map<String, Object> body) {
+            try{
+                return client.post()
+                .uri("api/v1/voids")
+                .header("Idempotency-Key", idempotencyKey)
+                .body(body)
+                .retrieve()
+                .body(VoidResponse.class);
+
+            } catch(HttpClientErrorException e) {
+                throw new Exceptions.BankRejectedException(e.getResponseBodyAsString());
+               
+            } catch (RestClientException e) {
+                throw new Exceptions.BankUnavailableException("Bank unavailable");
+            }
+        }
+
 }
